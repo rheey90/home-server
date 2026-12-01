@@ -1,0 +1,72 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator kysely {
+  provider = "prisma-kysely"
+  output   = "../src/kysely/types"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(dbgenerated("gen_random_uuid()"))
+  username  String   @unique
+  password  String
+  streamId  String   @default(dbgenerated("gen_random_uuid()"))
+  isActive  Boolean  @default(false)
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+}
+
+model Song {
+  id         String   @id @default(dbgenerated("gen_random_uuid()"))
+  title      String
+  artist     String
+  album      String
+  duration   Float
+  directory  String   @unique
+  uploadedBy String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+
+  @@unique([title, artist, album])
+  @@index([title], type: Hash)
+  @@index([artist], type: Hash)
+  @@index([album], type: Hash)
+  @@index([uploadedBy], type: Hash)
+}
+
+model Playlist {
+  id          String   @id @default(dbgenerated("gen_random_uuid()"))
+  title       String
+  description String?
+  createdBy   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+
+  @@unique([title, createdBy])
+  @@index([title], type: Hash)
+  @@index([createdBy], type: Hash)
+}
+
+model PlaylistItem {
+  id         String   @id @default(dbgenerated("gen_random_uuid()"))
+  playlistId String
+  songId     String
+  position   Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+
+  @@unique([playlistId, songId])
+  @@index([playlistId], type: Hash)
+}
+
+enum Role {
+  ADMIN
+  USER
+}
