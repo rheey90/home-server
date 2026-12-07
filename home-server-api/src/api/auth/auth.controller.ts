@@ -23,6 +23,7 @@ import { IsActive } from './decorators/is-active.decorator';
 import { CONTEXTS } from '../../logger/contexts';
 import { LoggerService } from '../../logger/logger.service';
 import { SwaggerException } from '../../docs/swagger.exception';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 
 @ApiUnauthorizedResponse(SwaggerException.Unauthorized)
 @ApiInternalServerErrorResponse(SwaggerException.InternalServerError)
@@ -34,8 +35,9 @@ export class AuthController {
     private readonly loggerService: LoggerService
   ) {}
 
-  @UseGuards(LocalAuthGuard, IsActiveGuard)
+  @UseGuards(LocalAuthGuard, IsActiveGuard, ThrottlerGuard)
   @IsActive('should')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @ApiOperation(SwaggerAuth.Login.Operation)
   @ApiBody(SwaggerAuth.Login.Body)
   @ApiCreatedResponse(SwaggerAuth.Login.CreatedResponse)

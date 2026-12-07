@@ -8,6 +8,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { LoggerModule } from '../../logger/logger.module';
+import { ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
   imports: [
@@ -20,7 +21,8 @@ import { LoggerModule } from '../../logger/logger.module';
       }),
       inject: [ConfigService]
     }),
-    LoggerModule
+    LoggerModule,
+    ThrottlerModule.forRoot([{ ttl: 60000, limit: 1 }])
   ],
   providers: [AuthService, LocalStrategy, JwtStrategy],
   controllers: [AuthController]

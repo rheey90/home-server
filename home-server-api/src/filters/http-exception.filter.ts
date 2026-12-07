@@ -32,8 +32,13 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     statusCode !== 400 && logger.error({ ...entry, stack: error.stack });
 
+    const message =
+      statusCode !== 429
+        ? entry.message
+        : 'You cannot request more than 5 times. Please try again after one minute.';
+
     const responseBody = {
-      message: entry.message,
+      message,
       statusCode,
       timeStamp: new Date().toISOString(),
       path: entry.path
