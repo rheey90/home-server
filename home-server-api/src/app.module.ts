@@ -42,7 +42,6 @@ console.log(`env: ${ENV}`);
         idGenerator: (req) => req.headers['x-request-id'] ?? randomUUID(),
         setup: (cls, req) => {
           cls.set('method', req.method);
-          // cls.set('path', req.originalUrl.split('?')[0]);
           cls.set('path', req.path);
         }
       }

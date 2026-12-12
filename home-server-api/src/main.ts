@@ -18,7 +18,7 @@ async function bootstrap() {
     .get(ConfigService)
     .get<ReturnType<typeof AppConfig>['app']>('app');
 
-  if (enableCors) {
+  if (enableCors === 'Yes') {
     app.enableCors();
   }
 
