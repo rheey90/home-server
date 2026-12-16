@@ -21,7 +21,11 @@ async function authenticateUser(): Promise<Me> {
     throw new Error('Unauthorized.');
   }
 
-  return await Fetch.get<AuthMeResDto>('auth/me', true);
+  const data = await Fetch.get<AuthMeResDto>('auth/me', true);
+
+  const output = data.data;
+
+  return output;
 }
 
 export default authenticateUser;
