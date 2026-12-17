@@ -36,6 +36,7 @@ import { BaseResDto } from '../../common/base.res.dto';
 import { SwaggerBase } from '../../docs/swagger.base';
 import { UserFindRolesResDto } from './dtos/user.find-roles.dto';
 import { SwaggerException } from '../../docs/swagger.exception';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 
 @ApiBadRequestResponse(SwaggerException.BadRequest)
 @ApiInternalServerErrorResponse(SwaggerException.InternalServerError)
@@ -53,9 +54,11 @@ export class UserController {
     );
   }
 
+  @UseGuards(ThrottlerGuard)
   @ApiOperation(SwaggerUser.Create.Operation)
   @ApiBody(SwaggerUser.Create.Body)
   @ApiCreatedResponse(SwaggerUser.Create.CreatedResponse)
+  @Throttle({ default: { limit: 1, ttl: 60000 } })
   @Post()
   async create(@Body() dto: UserCreateReqDto): Promise<UserCreateResDto> {
     const { username, password } = dto;
